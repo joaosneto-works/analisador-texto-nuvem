@@ -212,6 +212,8 @@ $("btnInfo").onclick = carregarInfo;
 $("texto").addEventListener("input", atualizarContador);
 $("texto").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) analisar(); });
 carregarInfo();
+// Atalho para a apresentação: abrir com ?exemplo já analisa o texto de exemplo.
+if (new URLSearchParams(location.search).has("exemplo")) $("btnExemplo").click();
 </script>
 </body>
 </html>
