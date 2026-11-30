@@ -92,12 +92,35 @@ def em_container():
     return any(p in cgroup for p in ("docker", "kubepods", "containerd"))
 
 
+def modelo_cpu():
+    """Nome do processador físico, lido do /proc/cpuinfo (só no Linux)."""
+    info = _ler_arquivo("/proc/cpuinfo") or ""
+    for linha in info.splitlines():
+        if linha.startswith("model name"):
+            return linha.split(":", 1)[1].strip()
+    return platform.processor() or None
+
+
+def defesas_execucao_especulativa():
+    """Como o kernel está se defendendo do Spectre/Meltdown nesta máquina.
+
+    O Linux publica um arquivo por vulnerabilidade de execução especulativa
+    em /sys/devices/system/cpu/vulnerabilities/. Cada um diz se a CPU é
+    afetada e qual mitigação está ligada (ex.: "Mitigation: Retpolines").
+    """
+    pasta = Path("/sys/devices/system/cpu/vulnerabilities")
+    if not pasta.is_dir():
+        return None
+    return {f.name: _ler_arquivo(f) for f in sorted(pasta.iterdir())}
+
+
 def info_sistema():
     return {
         "instancia": INSTANCIA_ID,
         "plataforma": plataforma(),
         "hostname": socket.gethostname(),
         "arquitetura": platform.machine(),  # x86_64 ou aarch64 (ARM)
+        "modelo_cpu": modelo_cpu(),
         # No container, este é o kernel do HOST (ele é compartilhado).
         "sistema": f"{platform.system()} {platform.release()}",
         "python": platform.python_version(),
@@ -108,6 +131,7 @@ def info_sistema():
         "em_container": em_container(),
         "uptime_segundos": round(time.time() - INICIADO_EM),
         "requisicoes_atendidas": contador["requisicoes"],
+        "defesas_execucao_especulativa": defesas_execucao_especulativa(),
     }
 
 

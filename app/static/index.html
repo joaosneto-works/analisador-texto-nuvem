@@ -55,7 +55,7 @@
   table { width: 100%; border-collapse: collapse; font-size: .92rem; }
   td { padding: 6px 4px; border-bottom: 1px solid var(--borda); }
   td:first-child { color: var(--suave); }
-  td:last-child { text-align: right; font-family: ui-monospace, Consolas, monospace; }
+  td:last-child { text-align: right; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; max-width: 62%; }
   .erro { color: var(--neg); }
   .oculto { display: none; }
   footer { color: var(--suave); font-size: .85rem; text-align: center; }
@@ -189,6 +189,7 @@ async function carregarInfo() {
       ["Plataforma", i.plataforma],
       ["Instância (ID)", i.instancia],
       ["Arquitetura da CPU", i.arquitetura],
+      ["Processador físico", i.modelo_cpu || "n/d"],
       ["Kernel (compartilhado com o host)", i.sistema],
       ["Python", i.python],
       ["CPUs da máquina física", i.cpus_da_maquina],
@@ -199,6 +200,11 @@ async function carregarInfo() {
       ["No ar há", i.uptime_segundos + " s"],
       ["Requisições atendidas", fmt(i.requisicoes_atendidas)],
     ];
+    // Defesas do kernel contra ataques de execução especulativa (Spectre/Meltdown)
+    const d = i.defesas_execucao_especulativa || {};
+    for (const [chave, nome] of [["spectre_v1", "Spectre v1"], ["spectre_v2", "Spectre v2"], ["meltdown", "Meltdown"]]) {
+      if (d[chave]) linhas.push([nome, d[chave]]);
+    }
     $("info").innerHTML = linhas.map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join("");
   } catch (e) {
     $("info").innerHTML = `<tr><td class="erro">Não consegui ler /api/info</td><td></td></tr>`;
