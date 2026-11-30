@@ -186,15 +186,16 @@ async function carregarInfo() {
   try {
     const i = await (await fetch("/api/info")).json();
     const linhas = [
+      ["Plataforma", i.plataforma],
       ["Instância (ID)", i.instancia],
       ["Arquitetura da CPU", i.arquitetura],
-      ["Sistema", i.sistema],
+      ["Kernel (compartilhado com o host)", i.sistema],
       ["Python", i.python],
-      ["CPUs visíveis", i.cpus_visiveis],
+      ["CPUs da máquina física", i.cpus_da_maquina],
+      ["CPU liberada p/ o container", i.limite_cpu_container != null ? i.limite_cpu_container + " vCPU" : "sem limite / n/d"],
       ["RAM usada pelo processo", i.memoria_processo_mb != null ? i.memoria_processo_mb + " MB" : "n/d (fora do Linux)"],
       ["Limite de RAM do container", i.limite_memoria_container_mb != null ? i.limite_memoria_container_mb + " MB" : "sem limite / n/d"],
       ["Rodando em container", i.em_container ? "sim" : "não"],
-      ["Serviço Cloud Run", i.servico_cloud_run || "—"],
       ["No ar há", i.uptime_segundos + " s"],
       ["Requisições atendidas", fmt(i.requisicoes_atendidas)],
     ];

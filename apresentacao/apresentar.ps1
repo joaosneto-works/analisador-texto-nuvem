@@ -31,8 +31,9 @@ function Acordar-App {
                 $seg = [math]::Round(((Get-Date) - $inicio).TotalSeconds, 1)
                 Write-Host "  no ar! respondeu em $seg s" -ForegroundColor Green
                 $info = Invoke-RestMethod -Uri "$app/api/info" -TimeoutSec 15
-                Write-Host ("  instância {0} | CPU {1} | {2} | RAM do processo {3} MB" -f `
-                    $info.instancia, $info.arquitetura, $info.sistema, $info.memoria_processo_mb)
+                Write-Host ("  {0} | instância {1} | CPU {2} ({3} vCPU) | RAM {4} de {5} MB" -f `
+                    $info.plataforma, $info.instancia, $info.arquitetura, $info.limite_cpu_container, `
+                    $info.memoria_processo_mb, $info.limite_memoria_container_mb)
                 return
             }
         } catch {

@@ -62,20 +62,50 @@ def limite_memoria_container_mb():
     return None  # "max" = sem limite, ou não é Linux
 
 
+def limite_cpu_container():
+    """Quantas CPUs o cgroup realmente deixa o container usar.
+
+    O os.cpu_count() mostra os núcleos da máquina física inteira, mas o
+    container só pode usar uma fatia dela. No cgroup v2 o arquivo cpu.max
+    tem "cota período": "10000 100000" = 10% de uma CPU = 0,1 vCPU.
+    """
+    valor = _ler_arquivo("/sys/fs/cgroup/cpu.max")
+    if valor:
+        cota, periodo = valor.split()
+        if cota != "max":
+            return round(int(cota) / int(periodo), 2)
+    return None
+
+
+def plataforma():
+    if os.environ.get("RENDER"):
+        return "Render.com"
+    if os.environ.get("K_SERVICE"):
+        return "Google Cloud Run"
+    return "local"
+
+
+def em_container():
+    if Path("/.dockerenv").exists() or plataforma() != "local":
+        return True
+    cgroup = _ler_arquivo("/proc/1/cgroup") or ""
+    return any(p in cgroup for p in ("docker", "kubepods", "containerd"))
+
+
 def info_sistema():
     return {
         "instancia": INSTANCIA_ID,
+        "plataforma": plataforma(),
         "hostname": socket.gethostname(),
         "arquitetura": platform.machine(),  # x86_64 ou aarch64 (ARM)
+        # No container, este é o kernel do HOST (ele é compartilhado).
         "sistema": f"{platform.system()} {platform.release()}",
         "python": platform.python_version(),
-        "cpus_visiveis": os.cpu_count(),
+        "cpus_da_maquina": os.cpu_count(),
+        "limite_cpu_container": limite_cpu_container(),
         "memoria_processo_mb": memoria_processo_mb(),
         "limite_memoria_container_mb": limite_memoria_container_mb(),
-        "em_container": Path("/.dockerenv").exists()
-        or bool(os.environ.get("K_SERVICE")),
-        "servico_cloud_run": os.environ.get("K_SERVICE"),
-        "revisao_cloud_run": os.environ.get("K_REVISION"),
+        "em_container": em_container(),
         "uptime_segundos": round(time.time() - INICIADO_EM),
         "requisicoes_atendidas": contador["requisicoes"],
     }
@@ -124,8 +154,13 @@ class Handler(BaseHTTPRequestHandler):
             self._responder(413, {"erro": f"texto maior que {LIMITE_BYTES} bytes"})
             return
 
+        bruto = self.rfile.read(tamanho) or b"{}"
         try:
-            dados = json.loads(self.rfile.read(tamanho) or b"{}")
+            corpo = bruto.decode("utf-8")
+        except UnicodeDecodeError:
+            corpo = bruto.decode("latin-1")  # terminal do Windows às vezes manda assim
+        try:
+            dados = json.loads(corpo)
             texto = dados.get("texto", "")
             if not isinstance(texto, str):
                 raise ValueError
