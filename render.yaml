@@ -1,0 +1,11 @@
+# Configuração do deploy no Render.com ("Blueprint").
+# O Render lê este arquivo, faz o build do Dockerfile e publica o container.
+services:
+  - type: web
+    name: analisador-texto
+    runtime: docker            # usa o nosso Dockerfile, sem buildpack mágico
+    dockerfilePath: ./Dockerfile
+    plan: free                 # 512 MB de RAM, 0,1 vCPU, custo zero
+    region: virginia           # EUA (leste): a região mais perto do Brasil disponível
+    healthCheckPath: /health   # o Render chama essa rota pra saber se o container subiu
+    autoDeploy: true           # cada push na branch main gera um deploy novo

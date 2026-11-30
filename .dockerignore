@@ -1,0 +1,15 @@
+# Coisas que NÃO precisam ir para dentro da imagem.
+# Deixa o build mais rápido e a imagem menor.
+.git
+.gitignore
+.dockerignore
+Dockerfile
+*.md
+testes/
+ferramentas/
+apresentacao/
+docs/
+**/__pycache__
+**/*.pyc
+.vscode
+.idea

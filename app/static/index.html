@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisador de Texto — ARQ II</title>
+<style>
+  :root {
+    --fundo: #f4f5f7; --card: #ffffff; --texto: #1d2330; --suave: #626b7a;
+    --borda: #dde1e7; --destaque: #2457d6; --pos: #1d8a4e; --neg: #c2362f; --neu: #8a6d1d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fundo: #14171c; --card: #1d2128; --texto: #e7eaf0; --suave: #9aa3b2;
+      --borda: #2e343e; --destaque: #6d95ff; --pos: #4cc488; --neg: #ff7a72; --neu: #e0bf62;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--fundo); color: var(--texto); line-height: 1.5;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 48px; }
+  header h1 { margin: 0 0 4px; font-size: 1.7rem; }
+  header p { margin: 0 0 24px; color: var(--suave); }
+  .card {
+    background: var(--card); border: 1px solid var(--borda); border-radius: 12px;
+    padding: 20px; margin-bottom: 20px;
+  }
+  textarea {
+    width: 100%; min-height: 180px; resize: vertical; padding: 12px; font: inherit;
+    border: 1px solid var(--borda); border-radius: 8px; background: var(--fundo); color: var(--texto);
+  }
+  .botoes { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  button {
+    font: inherit; padding: 9px 18px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--borda); background: var(--card); color: var(--texto);
+  }
+  button.principal { background: var(--destaque); border-color: var(--destaque); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .contador { margin-left: auto; color: var(--suave); font-size: .9rem; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .metrica { border: 1px solid var(--borda); border-radius: 10px; padding: 12px; }
+  .metrica .valor { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .metrica .rotulo { color: var(--suave); font-size: .85rem; }
+  h2 { font-size: 1.1rem; margin: 0 0 14px; }
+  .colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 720px) { .colunas { grid-template-columns: 1fr; } }
+  .barra { display: grid; grid-template-columns: 110px 1fr 32px; gap: 8px; align-items: center; margin: 5px 0; font-size: .92rem; }
+  .barra .trilho { background: var(--fundo); border-radius: 4px; height: 12px; overflow: hidden; }
+  .barra .cheio { background: var(--destaque); height: 100%; border-radius: 4px; }
+  .barra span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--suave); }
+  .sentimento { font-size: 1.4rem; font-weight: 700; text-transform: capitalize; }
+  .positivo { color: var(--pos); } .negativo { color: var(--neg); } .neutro { color: var(--neu); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  td { padding: 6px 4px; border-bottom: 1px solid var(--borda); }
+  td:first-child { color: var(--suave); }
+  td:last-child { text-align: right; font-family: ui-monospace, Consolas, monospace; }
+  .erro { color: var(--neg); }
+  .oculto { display: none; }
+  footer { color: var(--suave); font-size: .85rem; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Analisador de Texto</h1>
+    <p>Cole um texto e veja as estatísticas: palavras, frases, tempo de leitura, palavras mais usadas e um sentimento básico.</p>
+  </header>
+
+  <section class="card">
+    <textarea id="texto" placeholder="Cole ou digite um texto aqui..."></textarea>
+    <div class="botoes">
+      <button class="principal" id="btnAnalisar">Analisar</button>
+      <button id="btnExemplo">Usar texto de exemplo</button>
+      <button id="btnLimpar">Limpar</button>
+      <span class="contador" id="contador">0 caracteres</span>
+    </div>
+    <p class="erro oculto" id="erro"></p>
+  </section>
+
+  <section id="resultado" class="oculto">
+    <div class="card">
+      <h2>Números gerais</h2>
+      <div class="grade" id="metricas"></div>
+    </div>
+    <div class="colunas">
+      <div class="card">
+        <h2>Palavras mais frequentes</h2>
+        <div id="top"></div>
+      </div>
+      <div class="card">
+        <h2>Sentimento básico</h2>
+        <div class="sentimento" id="sentimento"></div>
+        <p id="sentimentoDetalhe" style="color: var(--suave); margin-top: 6px;"></p>
+        <p style="color: var(--suave); font-size: .85rem;">Conta palavras de uma lista positiva e de uma negativa. É simples de propósito.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Onde esta aplicação está rodando</h2>
+    <table><tbody id="info"><tr><td>carregando...</td><td></td></tr></tbody></table>
+    <div class="botoes"><button id="btnInfo">Atualizar</button></div>
+  </section>
+
+  <footer>Arquitetura de Computadores II (CMP1059) — PUC Goiás — João Silvestre Neto e Guilherme Fernandes</footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+const EXEMPLO = `A computação em nuvem mudou a forma como publicamos aplicações. Antes era preciso comprar um servidor, instalar o sistema e torcer para nada quebrar. Hoje basta um container Docker e alguns comandos.
+
+O resultado é ótimo: o deploy ficou rápido, fácil e barato. Claro que ainda existem problemas, como a latência da rede e o custo quando o tráfego cresce, mas para uma aplicação pequena como esta o plano gratuito resolve muito bem.
+
+Nossa aplicação é simples. Ela recebe um texto, conta as palavras, as frases e os parágrafos, e mostra quais palavras aparecem mais. Quase todo o tempo de uma requisição é gasto na rede, e não no processador!`;
+
+function fmt(n) { return Number(n).toLocaleString("pt-BR"); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function atualizarContador() { $("contador").textContent = fmt($("texto").value.length) + " caracteres"; }
+
+async function analisar() {
+  const texto = $("texto").value;
+  $("erro").classList.add("oculto");
+  if (!texto.trim()) { mostrarErro("Digite ou cole algum texto primeiro."); return; }
+  $("btnAnalisar").disabled = true;
+  const t0 = performance.now();
+  try {
+    const r = await fetch("/api/analisar", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texto })
+    });
+    const dados = await r.json();
+    if (!r.ok) throw new Error(dados.erro || "erro " + r.status);
+    mostrar(dados, performance.now() - t0);
+  } catch (e) {
+    mostrarErro("Não deu certo: " + e.message);
+  } finally {
+    $("btnAnalisar").disabled = false;
+  }
+}
+
+function mostrarErro(msg) { $("erro").textContent = msg; $("erro").classList.remove("oculto"); }
+
+function mostrar(d, msTotal) {
+  const leitura = d.tempo_leitura_segundos < 60
+    ? d.tempo_leitura_segundos + " s"
+    : Math.round(d.tempo_leitura_segundos / 60) + " min";
+  const metricas = [
+    ["Palavras", fmt(d.palavras)],
+    ["Palavras únicas", fmt(d.palavras_unicas)],
+    ["Caracteres", fmt(d.caracteres)],
+    ["Sem espaços", fmt(d.caracteres_sem_espaco)],
+    ["Frases", fmt(d.frases)],
+    ["Parágrafos", fmt(d.paragrafos)],
+    ["Tempo de leitura", leitura],
+    ["Letras/palavra", d.media_letras_por_palavra],
+    ["Palavras/frase", d.media_palavras_por_frase],
+    ["Mais longa", esc(d.palavra_mais_longa || "—")],
+    ["CPU no servidor", d.tempo_processamento_ms + " ms"],
+    ["Tempo total (rede)", Math.round(msTotal) + " ms"],
+  ];
+  $("metricas").innerHTML = metricas.map(([r, v]) =>
+    `<div class="metrica"><div class="valor">${v}</div><div class="rotulo">${r}</div></div>`).join("");
+
+  const max = d.top_palavras.length ? d.top_palavras[0].vezes : 1;
+  $("top").innerHTML = d.top_palavras.length
+    ? d.top_palavras.map(p => `<div class="barra"><span>${esc(p.palavra)}</span>
+        <div class="trilho"><div class="cheio" style="width:${(p.vezes / max) * 100}%"></div></div>
+        <span>${p.vezes}</span></div>`).join("")
+    : "<p>Nenhuma palavra relevante.</p>";
+
+  const s = d.sentimento;
+  $("sentimento").textContent = s.rotulo;
+  $("sentimento").className = "sentimento " + s.rotulo;
+  $("sentimentoDetalhe").textContent =
+    `${s.positivas} palavra(s) positiva(s), ${s.negativas} negativa(s). Pontuação: ${s.pontuacao} (de -1 a +1).`;
+
+  $("resultado").classList.remove("oculto");
+  carregarInfo();
+}
+
+async function carregarInfo() {
+  try {
+    const i = await (await fetch("/api/info")).json();
+    const linhas = [
+      ["Instância (ID)", i.instancia],
+      ["Arquitetura da CPU", i.arquitetura],
+      ["Sistema", i.sistema],
+      ["Python", i.python],
+      ["CPUs visíveis", i.cpus_visiveis],
+      ["RAM usada pelo processo", i.memoria_processo_mb != null ? i.memoria_processo_mb + " MB" : "n/d (fora do Linux)"],
+      ["Limite de RAM do container", i.limite_memoria_container_mb != null ? i.limite_memoria_container_mb + " MB" : "sem limite / n/d"],
+      ["Rodando em container", i.em_container ? "sim" : "não"],
+      ["Serviço Cloud Run", i.servico_cloud_run || "—"],
+      ["No ar há", i.uptime_segundos + " s"],
+      ["Requisições atendidas", fmt(i.requisicoes_atendidas)],
+    ];
+    $("info").innerHTML = linhas.map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join("");
+  } catch (e) {
+    $("info").innerHTML = `<tr><td class="erro">Não consegui ler /api/info</td><td></td></tr>`;
+  }
+}
+
+$("btnAnalisar").onclick = analisar;
+$("btnExemplo").onclick = () => { $("texto").value = EXEMPLO; atualizarContador(); analisar(); };
+$("btnLimpar").onclick = () => { $("texto").value = ""; atualizarContador(); $("resultado").classList.add("oculto"); };
+$("btnInfo").onclick = carregarInfo;
+$("texto").addEventListener("input", atualizarContador);
+$("texto").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) analisar(); });
+carregarInfo();
+</script>
+</body>
+</html>
