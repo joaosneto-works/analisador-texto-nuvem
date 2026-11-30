@@ -5,7 +5,7 @@ services:
     name: analisador-texto
     runtime: docker            # usa o nosso Dockerfile, sem buildpack mágico
     dockerfilePath: ./Dockerfile
-    plan: free                 # 512 MB de RAM, 0,1 vCPU, custo zero
+    plan: free                 # 512 MB de RAM, ~0,1-0,15 vCPU, custo zero
     region: virginia           # EUA (leste): a região mais perto do Brasil disponível
     healthCheckPath: /health   # o Render chama essa rota pra saber se o container subiu
-    autoDeploy: true           # cada push na branch main gera um deploy novo
+    autoDeploy: true           # deploy a cada push (se o app do Render estiver instalado no GitHub)

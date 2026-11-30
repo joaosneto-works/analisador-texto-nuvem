@@ -1,3 +1,3 @@
 # Links usados pelo script de apresentacao. Edite so aqui se algo mudar.
-APP_URL=https://PREENCHER.onrender.com
+APP_URL=https://analisador-texto.onrender.com
 GITHUB_URL=https://github.com/joaosneto-works/analisador-texto-nuvem
