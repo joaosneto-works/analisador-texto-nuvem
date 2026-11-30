@@ -6,5 +6,10 @@ venv/
 .idea/
 .env
 .claude/
+# roteiro de falas: fica só no PC do grupo, não vai pro GitHub
+roteiro/
 Thumbs.db
 desktop.ini
+~$*
+# slides antigos (agora ficam no repositório privado, dentro de roteiro/)
+slides/

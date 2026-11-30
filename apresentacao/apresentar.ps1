@@ -64,6 +64,8 @@ while ($true) {
     Write-Host " 6) Rodar teste de carga: 100 usuários simultâneos"
     Write-Host " 7) Abrir tudo (1 a 4)"
     Write-Host " 8) Acordar a aplicação de novo"
+    Write-Host " 9) Abrir os SLIDES no PowerPoint"
+    if (Test-Path (Join-Path $raizProjeto 'roteiro\README.md')) { Write-Host "10) Abrir o roteiro de falas (só existe no PC do grupo)" }
     Write-Host " 0) Sair"
     $op = Read-Host "Escolha"
     switch ($op) {
@@ -75,6 +77,8 @@ while ($true) {
         '6' { Teste-Carga }
         '7' { Abrir $app; Abrir $github; Abrir "$github/blob/main/Dockerfile"; Abrir "$github/blob/main/docs/ARQUITETURA.md" }
         '8' { Acordar-App }
+        '9' { $s = Join-Path $raizProjeto 'roteiro\Apresentacao_AEDN2_Analisador_Nuvem.pptx'; if (Test-Path $s) { Abrir $s } else { Write-Host "  slides não encontrados neste PC (ficam no repositório privado)" -ForegroundColor Yellow } }
+        '10' { $r = Join-Path $raizProjeto 'roteiro\README.md'; if (Test-Path $r) { Abrir $r } else { Write-Host "  roteiro não encontrado neste PC" -ForegroundColor Yellow } }
         '0' { exit 0 }
         default { Write-Host "  opção inválida" -ForegroundColor Yellow }
     }

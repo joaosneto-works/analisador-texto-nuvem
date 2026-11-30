@@ -9,6 +9,8 @@ testes/
 ferramentas/
 apresentacao/
 docs/
+slides/
+roteiro/
 **/__pycache__
 **/*.pyc
 .vscode

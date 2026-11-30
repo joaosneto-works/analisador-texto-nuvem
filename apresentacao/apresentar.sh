@@ -43,6 +43,8 @@ while true; do
   echo " 6) Rodar teste de carga: 100 usuários simultâneos"
   echo " 7) Abrir tudo (1 a 4)"
   echo " 8) Acordar a aplicação de novo"
+  echo " 9) Abrir os SLIDES no PowerPoint"
+  [ -f "$RAIZ/roteiro/README.md" ] && echo "10) Abrir o roteiro de falas (só existe no PC do grupo)"
   echo " 0) Sair"
   read -rp "Escolha: " op
   case "$op" in
@@ -54,6 +56,8 @@ while true; do
     6) python3 "$RAIZ/ferramentas/teste_carga.py" "$APP_URL" 100 3 || python "$RAIZ/ferramentas/teste_carga.py" "$APP_URL" 100 3 ;;
     7) abrir "$APP_URL"; abrir "$GITHUB_URL"; abrir "$GITHUB_URL/blob/main/Dockerfile"; abrir "$GITHUB_URL/blob/main/docs/ARQUITETURA.md" ;;
     8) acordar ;;
+    9) if [ -f "$RAIZ/roteiro/Apresentacao_AEDN2_Analisador_Nuvem.pptx" ]; then abrir "$RAIZ/roteiro/Apresentacao_AEDN2_Analisador_Nuvem.pptx"; else echo "  slides não encontrados neste PC"; fi ;;
+    10) if [ -f "$RAIZ/roteiro/README.md" ]; then abrir "$RAIZ/roteiro/README.md"; else echo "  roteiro não encontrado neste PC"; fi ;;
     0) exit 0 ;;
     *) echo "  opção inválida" ;;
   esac

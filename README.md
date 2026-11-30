@@ -243,3 +243,7 @@ Ao abrir, ele chama o `/health` até a app responder (para ela não estar dormin
 Se a URL mudar, é só editar `apresentacao/links.txt`.
 
 **Dica para o dia:** rode o script uns 5 minutos antes de começar, para a app já estar acordada.
+
+## Slides
+
+Os slides e o roteiro da apresentação ficam num repositório privado do grupo. Aqui fica só o que é preciso para entender, rodar e publicar a aplicação.
